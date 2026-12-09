@@ -41,9 +41,28 @@ style-beautysalon/
 ├── propietaria.html    # Panel administrativo protegido por PIN
 ├── config.js           # Conexión a Firebase Realtime Database, zona horaria y estado base
 └── README.md           # Documentación del proyecto
-<img width="783" height="717" alt="6" src="https://github.com/user-attachments/assets/0cd5c169-2ec4-403f-a44a-71b297266dae" />
-<img width="756" height="549" alt="5" src="https://github.com/user-attachments/assets/d80373ca-ddd6-473e-bc69-1ea690caebb0" />
-<img width="796" height="674" alt="4" src="https://github.com/user-attachments/assets/c413ad2a-050f-4d28-8515-9e80d6a4a9cc" />
-<img width="528" height="480" alt="3" src="https://github.com/user-attachments/assets/5c87a29d-dad4-4052-8b65-fd792a1ee5ef" />
-<img width="613" height="548" alt="2" src="https://github.com/user-attachments/assets/74fd2cd2-0434-4d6b-a1d8-73a7bacd477c" />
-<img width="561" height="855" alt="1" src="https://github.com/user-attachments/assets/cbc95d8e-b0d1-46b5-a019-2c78ab4f3742" />
+## Capturas de Pantalla
+
+### 1. Vista del Cliente: Reserva de Cita
+Formulario público en 4 pasos donde la clienta elige el servicio, consulta los días y horas disponibles en tiempo real y registra sus datos básicos para agendar.
+![Vista de reserva de cita](assets/1.png)
+
+### 2. Confirmación Automática de Reserva
+Pantalla de confirmación inmediata tras agendar, mostrando el estado sincronizado, el resumen de la cita (cliente, fecha, hora y servicio) y la opción para registrar otra reserva.
+![Confirmación de reserva](assets/2.png)
+
+### 3. Acceso al Panel Privado (PIN)
+Pantalla de autenticación mediante PIN de seguridad para proteger el acceso administrativo de la propietaria.
+![Acceso al panel privado con PIN](assets/3.png)
+
+### 4. Panel de Administración: Gestión de Citas
+Vista principal de administración con filtros por fecha (`Hoy`, `Mañana`, `Todas`), alertas de recordatorio y acciones rápidas para marcar cada cita como **Completada** o **Cancelar**.
+![Panel de gestión de citas](assets/4.png)
+
+### 5. Bloqueo Manual de Disponibilidad
+Herramienta para cerrar turnos específicos o días completos por motivos personales o feriados, evitando que aparezcan disponibles en la vista pública.
+![Bloqueo manual de disponibilidad](assets/5.png)
+
+### 6. Configuración General del Salón
+Panel de ajustes para personalizar el nombre del negocio, PIN de acceso, mensaje de confirmación, horario de apertura/cierre, duración de turnos, tiempo de aviso previo y catálogo de servicios.
+![Configuración general del salón](assets/6.png)
