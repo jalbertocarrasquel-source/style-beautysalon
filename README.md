@@ -1,20 +1,43 @@
-# AgendaStyle — Guía Rápida de Publicación (Perú)
+# 💇‍♀️ AgendaStyle — Sistema de Reservas y Gestión para Salón de Belleza
 
-Este paquete contiene los 3 archivos listos para subir a Internet gratis (Netlify Drop, Vercel o GitHub Pages):
+Aplicación web ligera, responsiva y sin fricciones diseñada para que los clientes reserven citas desde un enlace directo (sin descargar apps ni crear cuentas) y la propietaria administre su agenda en tiempo real desde un panel privado protegido por PIN.
 
-1. `index.html`: **Enlace público para clientes** (solo muestra reservas; no tiene acceso al panel de propietaria).
-2. `propietaria.html`: **Enlace privado para la estilista** (protegido con PIN; por defecto es `1234` y se puede cambiar dentro de Configuración).
-3. `config.js`: Archivo central con la **hora oficial de Perú (`America/Lima`)** y la conexión a **Firebase Realtime Database**.
+🔗 **Demo en vivo (Vista Cliente):** [jalbertocarrasquel-source.github.io/style-beautysalon](https://jalbertocarrasquel-source.github.io/style-beautysalon/)  
+🔒 **Panel de Administración:** `/propietaria.html` *(Protegido por PIN)*
 
-## Cómo activarlo en 3 pasos para que tu hermana lo pruebe en Perú
+---
 
-1. **Conectar la base de datos compartida (gratis):**
-   - Entra a [Firebase Console](https://console.firebase.google.com/) y crea un proyecto.
-   - Ve a **Compilación → Realtime Database**, crea la base de datos en **modo de prueba** y copia su URL (ejemplo: `https://mi-salon-default-rtdb.firebaseio.com`).
-   - Abre `config.js` con cualquier editor de texto y pega esa URL dentro de `const FIREBASE_DB_URL = "TU_URL_AQUI";`.
-2. **Subir la carpeta a Internet (gratis):**
-   - Entra a [Netlify Drop](https://app.netlify.com/drop) (o Vercel / GitHub Pages) y arrastra la carpeta descomprimida con los archivos.
-   - Te dará un enlace público inmediato (ejemplo: `https://agendastyle-salon.netlify.app`).
-3. **Compartir los enlaces:**
-   - **Para WhatsApp / Clientes:** `https://tu-enlace.netlify.app/`
-   - **Para tu hermana (Propietaria):** `https://tu-enlace.netlify.app/propietaria.html` (PIN inicial: `1234`).
+## ✨ Características Principales
+
+### 📱 Vista Pública para Clientes (`index.html`)
+* **Reserva sin registro:** Acceso directo desde enlaces compartidos en redes sociales o mensajería, sin necesidad de instalar aplicaciones ni crear cuentas.
+* **Disponibilidad en tiempo real:** Tira de calendario de 14 días y cálculo automático de bloques horarios libres según la configuración del salón.
+* **Flujo simplificado:** Selección opcional de servicio, elección de día/hora, ingreso de nombre (con teléfono opcional) y pantalla de confirmación inmediata con mensaje personalizable.
+* **Diseño Mobile-First:** Interfaz adaptada para pantallas táctiles de teléfonos móviles.
+
+### 🔐 Panel Privado de Propietaria (`propietaria.html`)
+* **Acceso protegido por PIN:** Autenticación local antes de visualizar datos de clientes o modificar configuraciones.
+* **Control de agenda:** Filtros rápidos (*Hoy*, *Mañana*, *Todas*) y gestión de estados de citas (*Pendiente*, *Completada*, *Cancelada*).
+* **Bloqueo manual de disponibilidad:** Cierre de horas específicas o días completos por diligencias, descansos o eventos especiales.
+* **Configuración dinámica:** Edición del nombre del salón, horario de apertura/cierre, duración de turnos, lista de servicios, PIN de seguridad y mensaje de confirmación para los clientes.
+* **Alertas nativas del navegador:** Notificaciones de escritorio/móvil configurables con aviso previo antes de cada cita (30 minutos por defecto).
+
+---
+
+## 🛠️ Stack Tecnológico y Arquitectura
+
+* **Frontend:** HTML5, JavaScript (Vanilla ES6+) y Tailwind CSS (vía CDN) para una carga instantánea sin procesos de compilación pesados.
+* **Sincronización en la Nube:** Integración REST con **Firebase Realtime Database** (`config.js`) con respaldo automático en `localStorage` para operación offline o pruebas locales.
+* **Localización:** Manejo explícito de zona horaria (`America/Lima`, UTC-5) para garantizar precisión en fechas y recordatorios sin importar la ubicación del servidor.
+* **Despliegue:** Alojamiento estático continuo en **GitHub Pages** con HTTPS.
+
+---
+
+## 📂 Estructura del Proyecto
+
+```text
+style-beautysalon/
+├── index.html          # Interfaz pública de reservas para clientes
+├── propietaria.html    # Panel administrativo protegido por PIN
+├── config.js           # Conexión a Firebase Realtime Database, zona horaria y estado base
+└── README.md           # Documentación del proyecto
