@@ -35,12 +35,13 @@ Aplicación web ligera, responsiva y sin fricciones diseñada para que los clien
 
 ## 📂 Estructura del Proyecto
 
-```text
 style-beautysalon/
 ├── index.html          # Interfaz pública de reservas para clientes
 ├── propietaria.html    # Panel administrativo protegido por PIN
 ├── config.js           # Conexión a Firebase Realtime Database, zona horaria y estado base
 └── README.md           # Documentación del proyecto
+
+
 ## Capturas de Pantalla
 
 ### 1. Vista del Cliente: Reserva de Cita
