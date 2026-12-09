@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservas en Línea — AgendaStyle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #faf8f6; color: #1f2937; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Encabezado limpio exclusivo para el cliente -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          A
+        </div>
+        <div>
+          <h1 id="headerSalonName" class="font-bold text-stone-900 leading-tight text-base">AgendaStyle Salón</h1>
+          <p class="text-xs text-stone-500">Reserva tu cita en segundos</p>
+        </div>
+      </div>
+      <span id="syncIndicator" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+        ● En línea
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-6">
+    <!-- Formulario de Reserva -->
+    <div id="bookingFormCard" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6 space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-stone-900">Agenda tu cita</h2>
+        <p class="text-sm text-stone-500 mt-0.5">Elige el servicio, el día y la hora disponible que prefieras.</p>
+      </div>
+
+      <!-- 1. Selección de Servicio (Opcional) -->
+      <div class="space-y-2.5">
+        <label class="block text-sm font-semibold text-stone-800">
+          1. Servicio <span class="text-stone-400 font-normal">(opcional)</span>
+        </label>
+        <div id="clientServicesGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- 2. Selección de Fecha -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-sm font-semibold text-stone-800">2. Elige un día disponible *</label>
+          <span id="selectedDateLabel" class="text-xs font-semibold text-rose-600 capitalize"></span>
+        </div>
+        <div id="clientDatesRow" class="flex gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+      </div>
+
+      <!-- 3. Selección de Hora Libre -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-sm font-semibold text-stone-800">3. Horas libres para este día *</label>
+          <span id="availableCountBadge" class="text-xs text-stone-500"></span>
+        </div>
+        <div id="clientSlotsGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- 4. Datos del Cliente (Teléfono opcional) -->
+      <div class="space-y-3 pt-2 border-t border-stone-100">
+        <label class="block text-sm font-semibold text-stone-800">4. Tus datos</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Nombre y apellido *</label>
+            <input id="clientNameInput" type="text" placeholder="Ej. María González"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">
+              Teléfono <span class="text-stone-400 font-normal">(opcional)</span>
+            </label>
+            <input id="clientPhoneInput" type="tel" placeholder="Ej. 987 654 321"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Error de validación -->
+      <p id="bookingErrorMsg" class="hidden text-xs font-medium text-red-600 bg-red-50 px-3 py-2 rounded-lg"></p>
+
+      <!-- Botón Confirmar -->
+      <button type="button" id="confirmBtn" onclick="confirmBooking()"
+        class="w-full py-3.5 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all">
+        Confirmar cita
+      </button>
+    </div>
+
+    <!-- Pantalla de Confirmación Directa -->
+    <div id="bookingSuccessCard" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 text-center space-y-5">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
+        ✓
+      </div>
+      <div class="space-y-2">
+        <h2 id="successCustomMessage" class="text-xl sm:text-2xl font-bold text-stone-900">
+          ¡Reserva confirmada! Nos vemos pronto.
+        </h2>
+        <p class="text-sm text-stone-500">Tu horario ha quedado reservado automáticamente en nuestra agenda.</p>
+      </div>
+
+      <div class="bg-stone-50 rounded-xl p-4 border border-stone-200 text-left max-w-md mx-auto space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-stone-500">Cliente:</span>
+          <span id="ticketClient" class="font-semibold text-stone-900"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-500">Fecha:</span>
+          <span id="ticketDate" class="font-semibold text-stone-900 capitalize"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-500">Hora:</span>
+          <span id="ticketTime" class="font-semibold text-rose-600"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-stone-500">Servicio:</span>
+          <span id="ticketService" class="font-semibold text-stone-900"></span>
+        </div>
+      </div>
+
+      <button type="button" onclick="resetClientBooking()"
+        class="px-5 py-2.5 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold text-sm transition">
+        Agendar otra cita
+      </button>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    let state = getDefaultAgendaState();
+    let selectedService = '';
+    let selectedDate = '';
+    let selectedTime = '';
+
+    async function syncFromCloud() {
+      const indicator = document.getElementById('syncIndicator');
+      try {
+        state = await fetchSharedState();
+        document.getElementById('headerSalonName').textContent = state.settings.salonName;
+        if (indicator) {
+          indicator.textContent = isCloudEnabled() ? '● Sincronizado' : '● Modo Local';
+        }
+      } catch (e) {
+        if (indicator) indicator.textContent = '● Modo Local';
+      }
+      renderClientServices();
+      renderClientDates();
+    }
+
+    function generateDaySlots() {
+      const slots = [];
+      const openH = Number(state.settings.openHour) || 9;
+      const closeH = Number(state.settings.closeHour) || 19;
+      const step = Number(state.settings.slotMinutes) || 60;
+      let currentMins = openH * 60;
+      const endMins = (closeH > openH ? closeH : 19) * 60;
+
+      while (currentMins < endMins) {
+        const hh = String(Math.floor(currentMins / 60)).padStart(2, '0');
+        const mm = String(currentMins % 60).padStart(2, '0');
+        slots.push(`${hh}:${mm}`);
+        currentMins += step;
+      }
+      return slots;
+    }
+
+    function getAvailableSlotsForDate(dateISO) {
+      if (!dateISO) return [];
+      const [y, m, d] = dateISO.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      if (state.settings.closedWeekdays.includes(dateObj.getDay())) return [];
+
+      const fullDayBlocked = state.blocks.some(b => b.date === dateISO && b.time === 'ALL');
+      if (fullDayBlocked) return [];
+
+      const allSlots = generateDaySlots();
+      const bookedTimes = state.appointments
+        .filter(a => a.date === dateISO && a.status !== 'cancelada')
+        .map(a => a.time);
+      const blockedTimes = state.blocks
+        .filter(b => b.date === dateISO && b.time !== 'ALL')
+        .map(b => b.time);
+
+      return allSlots.filter(slot => !bookedTimes.includes(slot) && !blockedTimes.includes(slot));
+    }
+
+    function renderClientServices() {
+      const container = document.getElementById('clientServicesGrid');
+      const services = ['Sin especificar', ...state.settings.services];
+      container.innerHTML = services.map(srv => {
+        const val = srv === 'Sin especificar' ? '' : srv;
+        const active = selectedService === val;
+        return `
+          <button type="button" onclick="selectService('${val.replace(/'/g, "\\'")}')"
+            class="px-3 py-2 rounded-xl border text-left text-xs font-medium transition ${
+              active
+                ? 'border-rose-600 bg-rose-50 text-rose-700 font-semibold'
+                : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
+            }">
+            ${srv}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectService(srv) {
+      selectedService = srv;
+      renderClientServices();
+    }
+
+    function renderClientDates() {
+      const container = document.getElementById('clientDatesRow');
+      const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+      const daysList = [];
+      let firstOpenISO = '';
+
+      for (let i = 0; i < 14; i++) {
+        const d = getPeruDateWithOffset(i);
+        const iso = formatDateISO(d);
+        const isClosed = state.settings.closedWeekdays.includes(d.getDay()) ||
+                         state.blocks.some(b => b.date === iso && b.time === 'ALL');
+        if (!isClosed && !firstOpenISO) firstOpenISO = iso;
+        daysList.push({ i, d, iso, isClosed });
+      }
+
+      const currentValid = daysList.some(item => item.iso === selectedDate && !item.isClosed);
+      if (!currentValid) {
+        selectedDate = firstOpenISO || daysList[0].iso;
+      }
+
+      container.innerHTML = daysList.map(({ i, d, iso, isClosed }) => {
+        const isSelected = iso === selectedDate;
+        return `
+          <button type="button" ${isClosed ? 'disabled' : `onclick="selectDate('${iso}')"`}
+            class="flex-shrink-0 w-16 py-2.5 rounded-xl border text-center transition ${
+              isClosed
+                ? 'border-stone-100 bg-stone-50 text-stone-300 cursor-not-allowed'
+                : isSelected
+                  ? 'border-rose-600 bg-rose-600 text-white shadow-sm'
+                  : 'border-stone-200 bg-white text-stone-700 hover:border-rose-300'
+            }">
+            <div class="text-[11px] uppercase font-semibold ${isSelected ? 'text-rose-100' : 'text-stone-400'}">
+              ${i === 0 ? 'Hoy' : dayNames[d.getDay()]}
+            </div>
+            <div class="text-base font-bold leading-tight my-0.5">${d.getDate()}</div>
+            <div class="text-[10px] ${isSelected ? 'text-rose-100' : 'text-stone-400'}">${monthNames[d.getMonth()]}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('selectedDateLabel').textContent = selectedDate ? formatHumanDate(selectedDate) : '';
+      renderClientSlots();
+    }
+
+    function selectDate(iso) {
+      selectedDate = iso;
+      selectedTime = '';
+      renderClientDates();
+    }
+
+    function renderClientSlots() {
+      const container = document.getElementById('clientSlotsGrid');
+      const badge = document.getElementById('availableCountBadge');
+      const freeSlots = getAvailableSlotsForDate(selectedDate);
+      badge.textContent = `${freeSlots.length} disponibles`;
+
+      if (freeSlots.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-500">
+            No quedan horas libres para este día. Prueba otra fecha.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = freeSlots.map(slot => {
+        const active = selectedTime === slot;
+        return `
+          <button type="button" onclick="selectTime('${slot}')"
+            class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition ${
+              active
+                ? 'border-rose-600 bg-rose-600 text-white shadow-sm'
+                : 'border-stone-200 bg-white text-stone-800 hover:border-rose-300'
+            }">
+            ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTime(time) {
+      selectedTime = time;
+      renderClientSlots();
+    }
+
+    async function confirmBooking() {
+      const name = document.getElementById('clientNameInput').value.trim();
+      const phone = document.getElementById('clientPhoneInput').value.trim();
+      const errorEl = document.getElementById('bookingErrorMsg');
+      const btn = document.getElementById('confirmBtn');
+
+      if (!selectedDate || !selectedTime) {
+        errorEl.textContent = 'Por favor selecciona una fecha y una hora disponible.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      if (!name) {
+        errorEl.textContent = 'Por favor ingresa tu nombre.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Confirmando...';
+
+      // Re-sincronizar antes de guardar para evitar doble reserva simultánea
+      state = await fetchSharedState();
+      const stillFree = getAvailableSlotsForDate(selectedDate).includes(selectedTime);
+      if (!stillFree) {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar cita';
+        errorEl.textContent = 'Ese horario acaba de ser reservado. Por favor elige otra hora libre.';
+        errorEl.classList.remove('hidden');
+        renderClientSlots();
+        return;
+      }
+
+      const newAppointment = {
+        id: 'apt-' + Date.now(),
+        date: selectedDate,
+        time: selectedTime,
+        clientName: name,
+        clientPhone: phone,
+        service: selectedService || 'General / Por definir',
+        status: 'pendiente',
+        notified: false
+      };
+
+      state.appointments.push(newAppointment);
+      await saveSharedState(state);
+
+      btn.disabled = false;
+      btn.textContent = 'Confirmar cita';
+
+      document.getElementById('successCustomMessage').textContent = state.settings.confirmMessage;
+      document.getElementById('ticketClient').textContent = phone ? `${name} (${phone})` : name;
+      document.getElementById('ticketDate').textContent = formatHumanDate(selectedDate);
+      document.getElementById('ticketTime').textContent = selectedTime;
+      document.getElementById('ticketService').textContent = newAppointment.service;
+
+      document.getElementById('bookingFormCard').classList.add('hidden');
+      document.getElementById('bookingSuccessCard').classList.remove('hidden');
+    }
+
+    function resetClientBooking() {
+      selectedTime = '';
+      document.getElementById('clientNameInput').value = '';
+      document.getElementById('clientPhoneInput').value = '';
+      document.getElementById('bookingSuccessCard').classList.add('hidden');
+      document.getElementById('bookingFormCard').classList.remove('hidden');
+      syncFromCloud();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncFromCloud();
+      // Actualizar disponibilidad cada 25 segundos automáticamente
+      setInterval(syncFromCloud, 25000);
+    });
+  </script>
+</body>
+</html>
