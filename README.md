@@ -41,3 +41,9 @@ style-beautysalon/
 ├── propietaria.html    # Panel administrativo protegido por PIN
 ├── config.js           # Conexión a Firebase Realtime Database, zona horaria y estado base
 └── README.md           # Documentación del proyecto
+<img width="783" height="717" alt="6" src="https://github.com/user-attachments/assets/0cd5c169-2ec4-403f-a44a-71b297266dae" />
+<img width="756" height="549" alt="5" src="https://github.com/user-attachments/assets/d80373ca-ddd6-473e-bc69-1ea690caebb0" />
+<img width="796" height="674" alt="4" src="https://github.com/user-attachments/assets/c413ad2a-050f-4d28-8515-9e80d6a4a9cc" />
+<img width="528" height="480" alt="3" src="https://github.com/user-attachments/assets/5c87a29d-dad4-4052-8b65-fd792a1ee5ef" />
+<img width="613" height="548" alt="2" src="https://github.com/user-attachments/assets/74fd2cd2-0434-4d6b-a1d8-73a7bacd477c" />
+<img width="561" height="855" alt="1" src="https://github.com/user-attachments/assets/cbc95d8e-b0d1-46b5-a019-2c78ab4f3742" />
